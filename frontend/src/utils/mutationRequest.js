@@ -4,7 +4,11 @@
 export function apiFetch(url, options = {}) {
   const headers = new Headers(options.headers)
   headers.set('X-PLDMGR-Request', '1')
-  return fetch(url, { ...options, headers })
+  // API responses are dynamic state; never read a stale one from the browser
+  // cache. Without this a cold start after a console reboot could serve a
+  // disk-cached GET (e.g. /profiles_get), making a just-saved edit look reverted.
+  // Callers may still override via options.cache (the autoload poll passes it).
+  return fetch(url, { cache: 'no-store', ...options, headers })
 }
 
 export function mutationFetch(url, options = {}) {

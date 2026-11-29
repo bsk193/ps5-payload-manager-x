@@ -1031,18 +1031,23 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         profiles_list_json(resp_buf, RESPONSE_BUFFER_SIZE);
         resp = create_buffer_response(strlen(resp_buf), (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
         add_response_header(resp, "Content-Type", "application/json");
+        /* Dynamic state — never let a cold-start browser serve a stale copy that
+         * makes a just-saved profile edit look reverted after a reboot. */
+        add_response_header(resp, "Cache-Control", "no-store");
     } else if (strcmp(url, ROUTE_STARTUP_GET) == 0) {
         char *resp_buf;
         if (!alloc_response_buffer_small(&resp_buf)) return send_out_of_memory(conn);
         pldmgr_startup_list_json(resp_buf, SMALL_RESPONSE_BUFFER_SIZE);
         resp = create_buffer_response(strlen(resp_buf), (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
         add_response_header(resp, "Content-Type", "application/json");
+        add_response_header(resp, "Cache-Control", "no-store");
     } else if (strcmp(url, ROUTE_HOMEBREW_LIST) == 0) {
         char *resp_buf;
         if (!alloc_response_buffer_small(&resp_buf)) return send_out_of_memory(conn);
         slot_homebrew_list_json(resp_buf, SMALL_RESPONSE_BUFFER_SIZE);
         resp = create_buffer_response(strlen(resp_buf), (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
         add_response_header(resp, "Content-Type", "application/json");
+        add_response_header(resp, "Cache-Control", "no-store");
     } else if (strcmp(url, ROUTE_PROFILE_RUN) == 0) {
         const char *id = MHD_lookup_connection_value(conn, MHD_GET_ARGUMENT_KIND, "id");
         int rc = pldmgr_autoload_run_profile(id);
